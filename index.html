@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Order Demo</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#222}
+header{background:#4f46e5;color:white;padding:20px;text-align:center}
+nav{display:flex;gap:6px;padding:10px;background:white;overflow:auto}
+nav button{border:0;padding:10px 14px;border-radius:8px;white-space:nowrap}
+nav button.active{background:#4f46e5;color:white}
+.page{display:none;padding:20px;max-width:600px;margin:auto}
+.page.active{display:block}
+.card{background:white;padding:18px;margin:12px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+.btn{width:100%;padding:13px;border:0;border-radius:8px;background:#4f46e5;color:white;font-size:16px;margin-top:8px}
+.success{color:green;font-weight:bold}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>📦 My Order Demo</h2>
+<p>Order Management Website</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('login',this)">Login</button>
+<button onclick="showPage('orders',this)">Orders</button>
+<button onclick="showPage('complete',this)">Complete</button>
+<button onclick="showPage('history',this)">History</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome 👋</h2>
+<p>Demo Order Management Website</p>
+<h3>Demo Points</h3>
+<h1 id="points">0</h1>
+<button class="btn" onclick="showPage('orders')">View Orders</button>
+</div>
+</section>
+
+<section id="login" class="page">
+<div class="card">
+<h2>🔐 Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button class="btn" onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
+</section>
+
+<section id="orders" class="page">
+<h2>📋 Available Orders</h2>
+
+<div class="card">
+<h3>Order #1001</h3>
+<p>Product: Mobile Accessories</p>
+<p>Reward: <b>10 Points</b></p>
+<button class="btn" onclick="selectOrder('Order #1001',10)">Take Order</button>
+</div>
+
+<div class="card">
+<h3>Order #1002</h3>
+<p>Product: Electronics</p>
+<p>Reward: <b>20 Points</b></p>
+<button class="btn" onclick="selectOrder('Order #1002',20)">Take Order</button>
+</div>
+
+<div class="card">
+<h3>Order #1003</h3>
+<p>Product: Clothing</p>
+<p>Reward: <b>30 Points</b></p>
+<button class="btn" onclick="selectOrder('Order #1003',30)">Take Order</button>
+</div>
+</section>
+
+<section id="complete" class="page">
+<div class="card">
+<h2>✅ Complete Order</h2>
+<p id="selected">No order selected.</p>
+<button class="btn" onclick="completeOrder()">Mark as Complete</button>
+<p id="completeMsg"></p>
+</div>
+</section>
+
+<section id="history" class="page">
+<h2>📜 History</h2>
+<div id="historyList">
+<div class="card">No completed orders yet.</div>
+</div>
+</section>
+
+<footer>
+Demo website — No real-money transactions
+</footer>
+
+<script>
+let points=0;
+let selected=null;
+let history=[];
+
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+
+if(btn){
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+}
+
+function login(){
+let u=document.getElementById('username').value;
+let p=document.getElementById('password').value;
+let m=document.getElementById('loginMsg');
+
+if(u&&p){
+m.innerHTML='✅ Login successful!';
+m.className='success';
+}else{
+m.innerHTML='⚠️ Username ও Password দিন।';
+m.style.color='red';
+}
+}
+
+function selectOrder(order,reward){
+selected={order,reward};
+
+document.getElementById('selected').innerHTML=
+'Selected: <b>'+order+'</b><br>Reward: <b>'+reward+' Points</b>';
+
+showPage('complete');
+}
+
+function completeOrder(){
+if(!selected){
+document.getElementById('completeMsg').innerText=
+'আগে একটি Order নির্বাচন করুন।';
+return;
+}
+
+points+=selected.reward;
+
+history.unshift({
+order:selected.order,
+reward:selected.reward,
+time:new Date().toLocaleString()
+});
+
+document.getElementById('points').innerText=points;
+
+document.getElementById('completeMsg').innerHTML=
+'🎉 Order completed! +'+selected.reward+' Points';
+
+document.getElementById('completeMsg').className='success';
+
+selected=null;
+updateHistory();
+}
+
+function updateHistory(){
+let box=document.getElementById('historyList');
+
+if(history.length===0)return;
+
+box.innerHTML='';
+
+history.forEach(x=>{
+box.innerHTML+=`
+<div class="card">
+<h3>✅ ${x.order}</h3>
+<p>Reward: <b>${x.reward} Points</b></p>
+<small>${x.time}</small>
+</div>`;
+});
+}
+</script>
+
+</body>
+  </html>
